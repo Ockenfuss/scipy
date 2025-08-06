@@ -106,8 +106,7 @@ def geometric_slerp(
     >>> import numpy as np
     >>> from scipy.spatial import geometric_slerp
     >>> import matplotlib.pyplot as plt
-    >>> fig = plt.figure()
-    >>> ax = fig.add_subplot(111)
+    >>> fig, ax = plt.subplots()
     >>> start = np.array([1, 0])
     >>> end = np.array([0, 1])
     >>> t_vals = np.linspace(0, 1, 4)
@@ -118,10 +117,30 @@ def geometric_slerp(
     The interpolated results should be at 30 degree intervals
     recognizable on the unit circle:
 
-    >>> ax.scatter(result[...,0], result[...,1], c='k')
-    >>> circle = plt.Circle((0, 0), 1, color='grey')
+    >>> circle = plt.Circle((0, 0), 1, color='lightgrey')
     >>> ax.add_artist(circle)
+    >>> ax.scatter(result[...,0], result[...,1], c='k')
+    >>> ax.scatter(*start, c='green', label='Start Point', marker='x')
+    >>> ax.scatter(*end, c='red', label='End Point', marker='x')
     >>> ax.set_aspect('equal')
+    >>> ax.legend()
+    >>> plt.show()
+
+    t-values outside the range [0, 1] will cause extrapolation
+    beyond the start and end points on the unit circle:
+
+    >>> fig, ax = plt.subplots()
+    >>> t_vals = np.linspace(-0.3, 1.8, 100)
+    >>> result = geometric_slerp(start,
+    ...                         end,
+    ...                         t_vals)
+    >>> ax.scatter(*start, c='green', label='Start Point', marker='x')
+    >>> ax.scatter(*end, c='red', label='End Point', marker='x')
+    >>> im=ax.scatter(result[...,0], result[...,1], c=t_vals, s=1)
+    >>> cbar = plt.colorbar(im, ax=ax)
+    >>> cbar.set_label('t values')
+    >>> ax.set_aspect('equal')
+    >>> ax.legend()
     >>> plt.show()
 
     Attempting to interpolate between antipodes on a circle is
@@ -174,6 +193,9 @@ def geometric_slerp(
     ...         result[...,1],
     ...         result[...,2],
     ...         c='k')
+    >>> ax.scatter(*start, c='green', label='Start Point', marker='x')
+    >>> ax.scatter(*end, c='red', label='End Point', marker='x')
+    >>> ax.legend()
     >>> plt.show()
     """
 
